@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Codex — Biblioteca de Conocimiento</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&display=swap');
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #161616;
+    --surface3: #1d1d1d;
+    --border: #242424;
+    --border-soft: #1c1c1c;
+    --text: #ececec;
+    --text-mid: #9a9a9a;
+    --text-dim: #5f5f5f;
+    --gold: #d4af37;
+    --gold-soft: rgba(212,175,55,0.12);
+    --accent: #6366f1;
+    --radius: 14px;
+    --shadow: 0 10px 40px rgba(0,0,0,0.45);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  ::selection { background: rgba(212,175,55,0.3); }
+
+  body {
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(99,102,241,0.06), transparent 60%),
+      radial-gradient(900px 500px at 0% 0%, rgba(212,175,55,0.04), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  ::-webkit-scrollbar { width: 11px; height: 11px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 6px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
+
+  .serif { font-family: 'Fraunces', serif; }
+
+  /* ── HEADER ── */
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1180px; margin: 0 auto;
+    padding: 16px 28px 0;
+  }
+  .header-top {
+    display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .brand-mark {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, #1a1a1a, #0c0c0c);
+    border: 1px solid #2c2c2c; box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    font-family: 'Fraunces', serif; font-weight: 700; font-size: 20px;
+    color: var(--gold);
+  }
+  .brand-name { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; letter-spacing: 0.3px; }
+  .brand-sub { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--text-dim); margin-top: -2px; }
+
+  .global-search { flex: 1; min-width: 220px; position: relative; }
+  .global-search input {
+    width: 100%; padding: 11px 16px 11px 40px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); font-family: inherit; font-size: 13.5px;
+    transition: border-color .15s, background .15s;
+  }
+  .global-search input:focus { outline: none; border-color: #3a3a3a; background: var(--surface3); }
+  .global-search::before {
+    content: ''; position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    width: 15px; height: 15px; opacity: .5;
+    background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%239a9a9a' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
+  }
+  .header-icon-btn {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text-mid);
+    width: 40px; height: 40px; border-radius: 10px; cursor: pointer; font-size: 16px;
+    display: grid; place-items: center; transition: all .15s; flex-shrink: 0;
+  }
+  .header-icon-btn:hover { border-color: #3a3a3a; color: var(--text); }
+
+  /* ── NAV ── */
+  .nav { display: flex; gap: 4px; overflow-x: auto; }
+  .nav button {
+    background: none; border: none; color: var(--text-dim);
+    padding: 11px 16px 14px; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500;
+    border-bottom: 2px solid transparent; white-space: nowrap; transition: color .15s, border-color .15s;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .nav button:hover { color: var(--text-mid); }
+  .nav button.active { color: var(--text); border-bottom-color: var(--gold); }
+  .nav button .ico { font-size: 14px; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1180px; margin: 0 auto; padding: 32px 28px 80px; }
+  .view { display: none; animation: fade .25s ease; }
+  .view.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .page-title { font-family: 'Fraunces', serif; font-size: 27px; font-weight: 600; margin-bottom: 4px; }
+  .page-sub { color: var(--text-mid); font-size: 13.5px; margin-bottom: 26px; }
+
+  /* ── CARDS / GENERIC ── */
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px;
+  }
+  .grid { display: grid; gap: 16px; }
+
+  /* Stat tiles */
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px,1fr)); gap: 16px; margin-bottom: 30px; }
+  .stat {
+    background: linear-gradient(160deg, var(--surface2), var(--surface));
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px;
+  }
+  .stat .num { font-family: 'Fraunces', serif; font-size: 34px; font-weight: 600; line-height: 1; }
+  .stat .lbl { color: var(--text-mid); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-top: 8px; }
+
+  .section-label {
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-dim);
+    margin: 34px 0 16px; font-weight: 600;
+  }
+  .section-label:first-child { margin-top: 0; }
+
+  /* Category cards */
+  .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px,1fr)); gap: 14px; }
+  .cat-card {
+    position: relative; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 18px 16px; cursor: pointer; overflow: hidden;
+    transition: transform .15s, border-color .15s, background .15s;
+  }
+  .cat-card:hover { transform: translateY(-3px); border-color: #333; background: var(--surface2); }
+  .cat-card::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--c, var(--accent));
+  }
+  .cat-card .cat-name { font-weight: 600; font-size: 14.5px; margin-bottom: 10px; padding-left: 4px; }
+  .cat-card .cat-count { display: flex; align-items: baseline; gap: 6px; padding-left: 4px; }
+  .cat-card .cat-count b { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 600; color: var(--c, var(--text)); }
+  .cat-card .cat-count span { color: var(--text-dim); font-size: 12px; }
+  .cat-card.vip { border-color: rgba(212,175,55,0.35); background: linear-gradient(160deg, rgba(212,175,55,0.07), var(--surface)); }
+  .cat-card.vip::before { background: var(--gold); }
+  .cat-card.vip .cat-name::after { content: ' ★'; color: var(--gold); }
+
+  /* Book list / cards */
+  .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 16px; }
+  .book-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;
+    transition: border-color .15s, transform .15s;
+  }
+  .book-card:hover { border-color: #333; transform: translateY(-2px); }
+  .book-card.vip { border-color: rgba(212,175,55,0.3); }
+  .book-card .bt { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 600; line-height: 1.25; cursor: pointer; }
+  .book-card .bt:hover { color: var(--gold); }
+  .book-card .ba { color: var(--text-mid); font-size: 12.5px; margin-top: -6px; }
+  .book-meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--surface3); border: 1px solid var(--border); border-radius: 20px;
+    padding: 4px 11px; font-size: 11px; color: var(--text-mid); white-space: nowrap;
+  }
+  .chip.cat { color: var(--c, var(--text-mid)); border-color: color-mix(in srgb, var(--c, var(--border)) 35%, var(--border)); }
+  .chip.doc { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.25); color: #a5b4fc; }
+  .chip.impl { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.25); color: #6ee7b7; }
+  .chip.vip { background: var(--gold-soft); border-color: rgba(212,175,55,0.35); color: var(--gold); }
+  .chip.tag { background: var(--gold-soft); border-color: rgba(212,175,55,0.3); color: #e6c75a; }
+
+  .card-actions { display: flex; gap: 8px; padding-top: 4px; }
+  .card-move { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border-soft); }
+  .card-move label { display: block; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 6px; }
+  .card-move select { width: 100%; padding: 8px 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: inherit; font-size: 12.5px; cursor: pointer; }
+  .card-move select:focus { outline: none; border-color: #3a3a3a; }
+  .edit-panel { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin: 4px 0 24px; max-width: 620px; }
+  .edit-panel .field { margin-bottom: 14px; }
+
+  /* Buttons */
+  .btn {
+    background: var(--surface3); border: 1px solid var(--border); color: var(--text);
+    padding: 9px 16px; border-radius: 9px; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500;
+    transition: all .15s; display: inline-flex; align-items: center; gap: 7px;
+  }
+  .btn:hover { border-color: #3a3a3a; background: #232323; }
+  .btn.primary { background: var(--gold); color: #1a1400; border-color: var(--gold); font-weight: 600; }
+  .btn.primary:hover { background: #e3c14d; }
+  .btn.ghost { background: none; }
+  .btn.sm { padding: 6px 12px; font-size: 12px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  a.btn { text-decoration: none; }
+
+  /* Forms */
+  .form-grid { display: grid; gap: 18px; max-width: 760px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-mid); margin-bottom: 7px; letter-spacing: .3px; }
+  .field label .opt { color: var(--text-dim); font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 11px 14px; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 9px; color: var(--text); font-family: inherit; font-size: 13.5px; transition: border-color .15s;
+  }
+  .field textarea { resize: vertical; min-height: 200px; line-height: 1.6; font-size: 13px; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: #3a3a3a; }
+  .field.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .autocomplete-wrap { position: relative; }
+  .ac-list {
+    position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30;
+    background: var(--surface3); border: 1px solid var(--border); border-radius: 9px; overflow: hidden;
+    box-shadow: var(--shadow); max-height: 220px; overflow-y: auto;
+  }
+  .ac-item { padding: 9px 14px; cursor: pointer; font-size: 13px; display: flex; justify-content: space-between; gap: 10px; }
+  .ac-item:hover { background: #262626; }
+  .ac-item small { color: var(--text-dim); }
+  .help { font-size: 11.5px; color: var(--text-dim); margin-top: 6px; }
+
+  .seg { display: inline-flex; background: var(--surface2); border: 1px solid var(--border); border-radius: 9px; padding: 3px; gap: 3px; }
+  .seg button { background: none; border: none; color: var(--text-mid); padding: 8px 16px; border-radius: 7px; cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 500; transition: all .15s; }
+  .seg button.active { background: var(--surface3); color: var(--text); }
+
+  /* Content viewer */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 20px; flex-wrap: wrap; }
+  .tabs button { background: none; border: none; color: var(--text-dim); padding: 9px 15px; cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs button.active { color: var(--text); border-bottom-color: var(--gold); }
+  .doc-content {
+    white-space: pre-wrap; line-height: 1.75; font-size: 14px; color: #d8d8d8;
+    max-width: 760px;
+  }
+  .doc-tab-pane { display: none; }
+  .doc-tab-pane.active { display: block; }
+  .doc-link { font-size: 12.5px; }
+
+  /* Assistant */
+  .ask-box { max-width: 820px; }
+  .ask-input-wrap { display: flex; gap: 10px; align-items: flex-end; }
+  .ask-input-wrap textarea {
+    flex: 1; min-height: 56px; max-height: 200px; padding: 14px 16px;
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 12px;
+    color: var(--text); font-family: inherit; font-size: 14.5px; resize: none; line-height: 1.5;
+  }
+  .ask-input-wrap textarea:focus { outline: none; border-color: #3a3a3a; }
+  .ask-suggestions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .ask-suggestions .chip { cursor: pointer; }
+  .ask-suggestions .chip:hover { border-color: var(--gold); color: var(--gold); }
+
+  .answer-box { margin-top: 28px; max-width: 820px; }
+  .answer-status { display: flex; align-items: center; gap: 12px; color: var(--text-mid); font-size: 13.5px; padding: 18px 0; }
+  .spinner { width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--gold); border-radius: 50%; animation: spin .8s linear infinite; flex-shrink: 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .answer-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px 28px; }
+  .answer-text { line-height: 1.8; font-size: 14.5px; color: #e2e2e2; }
+  .answer-text h1, .answer-text h2, .answer-text h3 { font-family: 'Fraunces', serif; margin: 18px 0 8px; line-height: 1.3; }
+  .answer-text h1 { font-size: 20px; } .answer-text h2 { font-size: 18px; } .answer-text h3 { font-size: 16px; }
+  .answer-text strong { color: #fff; font-weight: 600; }
+  .answer-text em { color: var(--gold); font-style: italic; }
+  .answer-text ul, .answer-text ol { margin: 10px 0 10px 22px; }
+  .answer-text li { margin: 5px 0; }
+  .answer-text p { margin: 10px 0; }
+  .answer-text code { background: var(--surface3); padding: 2px 6px; border-radius: 5px; font-size: 12.5px; }
+  .sources-row { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); }
+  .sources-row .lbl { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 10px; }
+  .source-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .source-chip { cursor: pointer; }
+  .source-chip:hover { border-color: var(--gold); color: var(--gold); }
+  .answer-foot { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+  /* Conversación / hilo */
+  .thread-q {
+    font-family: 'Fraunces', serif; font-size: 16.5px; font-weight: 600; color: #fff;
+    margin: 26px 0 12px; padding: 4px 0 4px 14px; border-left: 3px solid var(--gold);
+  }
+  .thread-card .thread-q:first-child { margin-top: 0; }
+  .thread-a { padding-bottom: 20px; border-bottom: 1px solid var(--border-soft); }
+  .thread-card .thread-a:last-of-type { border-bottom: none; padding-bottom: 4px; }
+  .followup-box { margin-top: 16px; }
+  .followup-box .ask-input-wrap textarea { min-height: 48px; font-size: 14px; }
+
+  /* History */
+  .history-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 22px; margin-bottom: 14px; }
+  .history-q { font-family: 'Fraunces', serif; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+  .history-q .date { font-family: 'Montserrat'; font-size: 11px; color: var(--text-dim); font-weight: 400; white-space: nowrap; flex-shrink: 0; margin-top: 4px; }
+  .history-a { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-soft); display: none; }
+  .history-item.open .history-a { display: block; }
+  .history-item .toggle-hint { font-size: 11px; color: var(--text-dim); margin-top: 6px; }
+
+  /* Empty state */
+  .empty { text-align: center; padding: 60px 20px; color: var(--text-dim); }
+  .empty .ico { font-size: 40px; margin-bottom: 14px; opacity: .5; }
+  .empty .et { font-family: 'Fraunces', serif; font-size: 18px; color: var(--text-mid); margin-bottom: 6px; }
+
+  .last-list { display: flex; flex-direction: column; gap: 2px; }
+  .last-row { display: flex; align-items: center; gap: 14px; padding: 12px 4px; border-bottom: 1px solid var(--border-soft); cursor: pointer; }
+  .last-row:hover .lr-title { color: var(--gold); }
+  .last-row:last-child { border-bottom: none; }
+  .lr-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--accent)); flex-shrink: 0; }
+  .lr-title { font-weight: 500; font-size: 13.5px; }
+  .lr-author { color: var(--text-dim); font-size: 12px; }
+  .lr-date { margin-left: auto; color: var(--text-dim); font-size: 11.5px; white-space: nowrap; }
+
+  .back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text-mid); cursor: pointer; font-size: 13px; margin-bottom: 18px; }
+  .back-link:hover { color: var(--text); }
+
+  /* Toast */
+  .toast-wrap { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 1000; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .toast {
+    background: var(--surface3); border: 1px solid var(--border); border-radius: 10px;
+    padding: 13px 20px; font-size: 13px; box-shadow: var(--shadow); animation: toastin .25s ease;
+    display: flex; align-items: center; gap: 10px; max-width: 460px;
+  }
+  .toast.ok { border-color: rgba(16,185,129,0.4); }
+  .toast.err { border-color: rgba(239,68,68,0.45); }
+  .toast.info { border-color: rgba(99,102,241,0.4); }
+  @keyframes toastin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  /* Modal (settings on first load) */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 500; display: none; place-items: center; padding: 20px; }
+  .modal-overlay.show { display: grid; }
+  .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 30px; max-width: 480px; width: 100%; box-shadow: var(--shadow); }
+  .modal h2 { font-family: 'Fraunces', serif; font-size: 22px; margin-bottom: 6px; }
+  .modal p { color: var(--text-mid); font-size: 13px; margin-bottom: 20px; }
+
+  .pdf-status { font-size: 12.5px; margin-top: 8px; display: flex; align-items: center; gap: 8px; }
+  .filehint { font-size: 12px; color: var(--text-dim); }
+
+  @media (max-width: 640px) {
+    .container { padding: 22px 16px 70px; }
+    .header-inner { padding: 14px 16px 0; }
+    .field.two, .field-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-mark">C</div>
+        <div>
+          <div class="brand-name">Codex</div>
+          <div class="brand-sub">Biblioteca de Conocimiento <span id="brandVersion" style="color:#3a3a3a;"></span></div>
+        </div>
+      </div>
+      <div class="global-search">
+        <input id="globalSearch" type="text" placeholder="Buscar en toda la biblioteca: título, autor o contenido…" autocomplete="off">
+      </div>
+      <button class="header-icon-btn" id="settingsBtn" title="Ajustes">⚙</button>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-view="dashboard" class="active"><span class="ico">▦</span> Dashboard</button>
+      <button data-view="explorar"><span class="ico">▤</span> Explorar</button>
+      <button data-view="preguntar"><span class="ico">✦</span> Preguntar</button>
+      <button data-view="historial"><span class="ico">↻</span> Historial</button>
+      <button data-view="cargar"><span class="ico">＋</span> Cargar Libro</button>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <!-- DASHBOARD -->
+  <section class="view active" id="view-dashboard"></section>
+  <!-- EXPLORAR -->
+  <section class="view" id="view-explorar"></section>
+  <!-- PREGUNTAR -->
+  <section class="view" id="view-preguntar"></section>
+  <!-- HISTORIAL -->
+  <section class="view" id="view-historial"></section>
+  <!-- CARGAR -->
+  <section class="view" id="view-cargar"></section>
+  <!-- AJUSTES -->
+  <section class="view" id="view-ajustes"></section>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- API key modal -->
+<div class="modal-overlay" id="keyModal">
+  <div class="modal">
+    <h2>Configurá tu API de Gemini</h2>
+    <p>Codex usa la API de Google Gemini para extraer texto de PDFs y para el Asistente de Consulta. Ingresá tu API key una sola vez — se guarda localmente en tu navegador.</p>
+    <div class="field" style="margin-bottom:16px;">
+      <label>API Key de Gemini</label>
+      <input type="password" id="modalKeyInput" placeholder="AIza…">
+      <div class="help">Conseguila gratis en aistudio.google.com/apikey</div>
+    </div>
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button class="btn ghost" id="modalSkip">Más tarde</button>
+      <button class="btn primary" id="modalSaveKey">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════
+   CONSTANTES
+   ════════════════════════════════════════════════════════════════ */
+const CATEGORIES = [
+  { name: 'Emprendimiento',       color: '#6366f1' },
+  { name: 'Empresas',             color: '#3b82f6' },
+  { name: 'Marketing',            color: '#10b981' },
+  { name: 'Mentalidad',           color: '#a78bfa' },
+  { name: 'Ventas',               color: '#f97316' },
+  { name: 'Liderazgo',            color: '#ef4444' },
+  { name: 'Comunicación',         color: '#06b6d4' },
+  { name: 'Comportamiento Humano',color: '#ec4899' },
+  { name: 'Finanzas',             color: '#84cc16' },
+  { name: 'Productividad',        color: '#eab308' },
+];
+const VIP = { name: 'Libros VIP', value: 'VIP', color: '#d4af37' };
+const CAT_MAP = {}; CATEGORIES.forEach(c => CAT_MAP[c.name] = c);
+function catColor(cat) { return cat === 'VIP' ? VIP.color : (CAT_MAP[cat]?.color || '#6366f1'); }
+function catOptionsHtml(selected) {
+  return CATEGORIES.map(c => `<option value="${esc(c.name)}" ${c.name===selected?'selected':''}>${esc(c.name)}</option>`).join('') +
+         `<option value="VIP" ${selected==='VIP'?'selected':''}>⭐ Libros VIP</option>`;
+}
+
+const LS_KEY = 'codex_gemini_key';
+const LS_MODEL = 'codex_model';
+const DEFAULT_MODEL = 'gemini-3.1-pro-preview';
+// Máximo de libros que el Asistente lee para responder (alto para cubrir trabajos multi-parte).
+const MAX_FUENTES = 6;
+// Versión visible de la app — sirve para confirmar que el navegador cargó el archivo actualizado.
+const APP_VERSION = 'r9 · 28-06-2026';
+// Modelos disponibles en la API (id, etiqueta). Actualizado jun-2026 con la familia Gemini 3.
+const MODEL_OPTIONS = [
+  ['gemini-3.1-pro-preview', '3.1 Pro — máxima calidad (recomendado)'],
+  ['gemini-3.5-flash',       '3.5 Flash — rápido'],
+  ['gemini-3.1-flash-lite',  '3.1 Flash-Lite — ultra rápido / barato'],
+  ['gemini-3-pro-preview',   '3 Pro'],
+  ['gemini-pro-latest',      'Pro (latest — siempre el más nuevo)'],
+  ['gemini-flash-latest',    'Flash (latest)'],
+  ['gemini-2.5-pro',         '2.5 Pro (estable)'],
+  ['gemini-2.5-flash',       '2.5 Flash (estable)'],
+];
+
+/* ════════════════════════════════════════════════════════════════
+   ESTADO + UTILIDADES
+   ════════════════════════════════════════════════════════════════ */
+const state = { view: 'dashboard', currentCat: null, lastAnswer: null };
+const $ = (s, el=document) => el.querySelector(s);
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2));
+function esc(s='') { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDate(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString('es-AR', { day:'2-digit', month:'short', year:'numeric' });
+}
+function fmtDateTime(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString('es-AR', { day:'2-digit', month:'short', year:'numeric' }) + ' · ' +
+         d.toLocaleTimeString('es-AR', { hour:'2-digit', minute:'2-digit' });
+}
+function toast(msg, type='info', ms=3600) {
+  const w = $('#toastWrap');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.innerHTML = (type==='ok'?'✓ ':type==='err'?'⚠ ':'• ') + esc(msg);
+  w.appendChild(t);
+  setTimeout(() => { t.style.transition='opacity .3s, transform .3s'; t.style.opacity='0'; t.style.transform='translateY(8px)'; setTimeout(()=>t.remove(),300); }, ms);
+}
+
+/* Minimal markdown → html para respuestas del asistente */
+function mdToHtml(md='') {
+  let s = esc(md);
+  s = s.replace(/^### (.*)$/gm, '<h3>$1</h3>')
+       .replace(/^## (.*)$/gm, '<h2>$1</h2>')
+       .replace(/^# (.*)$/gm, '<h1>$1</h1>');
+  s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+       .replace(/(^|[^*])\*([^*\n]+?)\*/g, '$1<em>$2</em>')
+       .replace(/`([^`]+?)`/g, '<code>$1</code>');
+  // listas
+  const lines = s.split('\n'); let out = ''; let inUl = false, inOl = false;
+  for (let ln of lines) {
+    if (/^\s*[-•]\s+/.test(ln)) {
+      if (!inUl) { out += '<ul>'; inUl = true; }
+      out += '<li>' + ln.replace(/^\s*[-•]\s+/, '') + '</li>';
+    } else if (/^\s*\d+\.\s+/.test(ln)) {
+      if (!inOl) { out += '<ol>'; inOl = true; }
+      out += '<li>' + ln.replace(/^\s*\d+\.\s+/, '') + '</li>';
+    } else {
+      if (inUl) { out += '</ul>'; inUl = false; }
+      if (inOl) { out += '</ol>'; inOl = false; }
+      if (/^<h[123]>/.test(ln)) out += ln;
+      else if (ln.trim() === '') out += '';
+      else out += '<p>' + ln + '</p>';
+    }
+  }
+  if (inUl) out += '</ul>'; if (inOl) out += '</ol>';
+  return out;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   INDEXEDDB
+   ════════════════════════════════════════════════════════════════ */
+const DB = {
+  _db: null,
+  open() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('codex_db', 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('books')) {
+          const s = db.createObjectStore('books', { keyPath: 'id' });
+          s.createIndex('titulo', 'titulo', { unique: false });
+          s.createIndex('categoria', 'categoria', { unique: false });
+        }
+        if (!db.objectStoreNames.contains('docs')) {
+          const s = db.createObjectStore('docs', { keyPath: 'id' });
+          s.createIndex('bookId', 'bookId', { unique: false });
+        }
+        if (!db.objectStoreNames.contains('queries')) {
+          db.createObjectStore('queries', { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = (e) => { this._db = e.target.result; resolve(this._db); };
+      req.onerror = (e) => reject(e.target.error);
+    });
+  },
+  _tx(store, mode='readonly') { return this._db.transaction(store, mode).objectStore(store); },
+  getAll(store) {
+    return new Promise((res, rej) => { const r = this._tx(store).getAll(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  },
+  get(store, id) {
+    return new Promise((res, rej) => { const r = this._tx(store).get(id); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  },
+  put(store, obj) {
+    return new Promise((res, rej) => { const r = this._tx(store, 'readwrite').put(obj); r.onsuccess = () => res(obj); r.onerror = () => rej(r.error); });
+  },
+  del(store, id) {
+    return new Promise((res, rej) => { const r = this._tx(store, 'readwrite').delete(id); r.onsuccess = () => res(); r.onerror = () => rej(r.error); });
+  }
+};
+
+/* Cache en memoria para render sincrónico */
+let cache = { books: [], docs: [], queries: [] };
+async function refreshCache() {
+  const [books, docs, queries] = await Promise.all([DB.getAll('books'), DB.getAll('docs'), DB.getAll('queries')]);
+  cache.books = books; cache.docs = docs; cache.queries = queries;
+}
+function docsOf(bookId) { return cache.docs.filter(d => d.bookId === bookId).sort((a,b) => {
+  if (a.tipo !== b.tipo) return a.tipo === 'ANALISIS' ? -1 : 1;
+  return (a.parte||0) - (b.parte||0);
+}); }
+function booksOf(cat) { return cache.books.filter(b => b.categoria === cat).sort((a,b)=>b.creadoEn-a.creadoEn); }
+
+/* ════════════════════════════════════════════════════════════════
+   GEMINI
+   ════════════════════════════════════════════════════════════════ */
+const Gemini = {
+  key()   { return localStorage.getItem(LS_KEY) || ''; },
+  model() { return localStorage.getItem(LS_MODEL) || DEFAULT_MODEL; },
+  // Una sola pregunta (texto o parts con PDF, etc.)
+  async generate(parts, opts = {}) {
+    return this.generateContents([{ role: 'user', parts: Array.isArray(parts) ? parts : [{ text: parts }] }], opts);
+  },
+  // Conversación multi-turno: contents = [{role:'user'|'model', parts:[...]}, ...]
+  async generateContents(contents, { json=false } = {}) {
+    const key = this.key();
+    if (!key) throw new Error('No hay API key de Gemini configurada. Andá a Ajustes ⚙ para cargarla.');
+    const model = this.model();
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+    const body = {
+      contents,
+      generationConfig: { temperature: 0.4, maxOutputTokens: 8192 }
+    };
+    if (json) body.generationConfig.responseMimeType = 'application/json';
+    let resp;
+    try {
+      resp = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    } catch (e) { throw new Error('No se pudo conectar con Gemini. Revisá tu conexión a internet.'); }
+    if (!resp.ok) {
+      let detail = '';
+      try { const j = await resp.json(); detail = j.error?.message || ''; } catch(e){}
+      if (resp.status === 400 && /API key/i.test(detail)) throw new Error('La API key de Gemini no es válida. Revisala en Ajustes.');
+      if (resp.status === 429) throw new Error('Límite de cuota de Gemini alcanzado. Esperá un momento y reintentá.');
+      throw new Error('Error de Gemini (' + resp.status + '): ' + (detail || 'fallo desconocido'));
+    }
+    const data = await resp.json();
+    const cand = data.candidates?.[0];
+    if (!cand) {
+      if (data.promptFeedback?.blockReason) throw new Error('Gemini bloqueó la solicitud (' + data.promptFeedback.blockReason + ').');
+      throw new Error('Gemini no devolvió respuesta.');
+    }
+    const text = (cand.content?.parts || []).map(p => p.text || '').join('').trim();
+    if (!text) throw new Error('Gemini devolvió una respuesta vacía. Probá reformular o con menos contenido.');
+    return text;
+  }
+};
+
+/* ════════════════════════════════════════════════════════════════
+   NAVEGACIÓN
+   ════════════════════════════════════════════════════════════════ */
+function showView(view) {
+  state.view = view;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  $('#view-' + view).classList.add('active');
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const r = { dashboard: renderDashboard, explorar: renderExplorar, preguntar: renderPreguntar, historial: renderHistorial, cargar: renderCargar, ajustes: renderAjustes };
+  r[view] && r[view]();
+}
+document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+$('#settingsBtn').addEventListener('click', () => showView('ajustes'));
+
+/* ════════════════════════════════════════════════════════════════
+   DASHBOARD
+   ════════════════════════════════════════════════════════════════ */
+function renderDashboard() {
+  const totalBooks = cache.books.length;
+  const totalDocs = cache.docs.length;
+  const last5 = [...cache.books].sort((a,b)=>b.creadoEn-a.creadoEn).slice(0,5);
+
+  const catCards = CATEGORIES.map(c => {
+    const n = booksOf(c.name).length;
+    return `<div class="cat-card" style="--c:${c.color}" data-cat="${esc(c.name)}">
+      <div class="cat-name">${esc(c.name)}</div>
+      <div class="cat-count"><b>${n}</b><span>libro${n===1?'':'s'}</span></div>
+    </div>`;
+  }).join('');
+  const vipN = booksOf('VIP').length;
+  const vipCard = `<div class="cat-card vip" style="--c:${VIP.color}" data-cat="VIP">
+      <div class="cat-name">Libros VIP</div>
+      <div class="cat-count"><b>${vipN}</b><span>libro${vipN===1?'':'s'}</span></div>
+    </div>`;
+
+  const lastHtml = last5.length ? `<div class="last-list">` + last5.map(b => `
+      <div class="last-row" data-book="${b.id}">
+        <span class="lr-dot" style="--c:${catColor(b.categoria)}"></span>
+        <div>
+          <div class="lr-title">${esc(b.titulo)}</div>
+          <div class="lr-author">${esc(b.autor||'—')} · ${esc(b.categoria==='VIP'?'VIP':b.categoria)}</div>
+        </div>
+        <div class="lr-date">${fmtDate(b.creadoEn)}</div>
+      </div>`).join('') + `</div>`
+    : `<div class="empty"><div class="ico">📚</div><div class="et">Tu biblioteca está vacía</div><div>Empezá cargando tu primer libro.</div><br><button class="btn primary" onclick="showView('cargar')">＋ Cargar un libro</button></div>`;
+
+  $('#view-dashboard').innerHTML = `
+    <div class="page-title serif">Tu biblioteca, centralizada</div>
+    <div class="page-sub">Todo tu conocimiento en un solo lugar. Cargá una vez, consultá siempre.</div>
+    <div class="stat-row">
+      <div class="stat"><div class="num">${totalBooks}</div><div class="lbl">Libros</div></div>
+      <div class="stat"><div class="num">${totalDocs}</div><div class="lbl">Documentos</div></div>
+      <div class="stat"><div class="num">${CATEGORIES.length}</div><div class="lbl">Categorías</div></div>
+      <div class="stat"><div class="num" style="color:${VIP.color}">${vipN}</div><div class="lbl">Libros VIP</div></div>
+    </div>
+    <div class="section-label">Categorías</div>
+    <div class="cat-grid">${catCards}${vipCard}</div>
+    <div class="section-label">Últimos libros agregados</div>
+    ${lastHtml}
+  `;
+  $('#view-dashboard').querySelectorAll('.cat-card').forEach(c => c.addEventListener('click', () => openCategory(c.dataset.cat)));
+  $('#view-dashboard').querySelectorAll('.last-row').forEach(r => r.addEventListener('click', () => openBook(r.dataset.book)));
+}
+
+/* ════════════════════════════════════════════════════════════════
+   EXPLORAR
+   ════════════════════════════════════════════════════════════════ */
+function openCategory(cat) { state.currentCat = cat; showView('explorar'); }
+
+function renderExplorar(searchOverride) {
+  const el = $('#view-explorar');
+  const term = (searchOverride !== undefined ? searchOverride : (state._exploreTerm || '')).toLowerCase().trim();
+
+  // Si hay un libro abierto
+  if (state.openBookId) { renderBookDetail(state.openBookId); return; }
+
+  // Si hay categoría seleccionada o búsqueda
+  if (!state.currentCat && !term) {
+    // Vista general: elegir categoría
+    const cards = [...CATEGORIES.map(c=>c.name), 'VIP'].map(name => {
+      const c = name === 'VIP' ? VIP : CAT_MAP[name];
+      const n = booksOf(name).length;
+      const vip = name === 'VIP';
+      return `<div class="cat-card ${vip?'vip':''}" style="--c:${c.color}" data-cat="${esc(name)}">
+        <div class="cat-name">${esc(vip?'Libros VIP':name)}</div>
+        <div class="cat-count"><b>${n}</b><span>libro${n===1?'':'s'}</span></div>
+      </div>`;
+    }).join('');
+    el.innerHTML = `
+      <div class="page-title serif">Explorar la biblioteca</div>
+      <div class="page-sub">Elegí una categoría o usá el buscador de arriba para buscar por título, autor o contenido.</div>
+      <div class="field" style="max-width:520px;margin-bottom:26px;">
+        <input type="text" id="exploreSearch" placeholder="Buscar dentro de la biblioteca…" value="${esc(state._exploreTerm||'')}">
+      </div>
+      <div class="cat-grid">${cards}</div>`;
+    el.querySelectorAll('.cat-card').forEach(c => c.addEventListener('click', () => openCategory(c.dataset.cat)));
+    bindExploreSearch();
+    return;
+  }
+
+  // Lista de libros (por categoría o por búsqueda)
+  let books, title, sub, color;
+  if (term) {
+    books = cache.books.filter(b => {
+      if (b.titulo.toLowerCase().includes(term) || (b.autor||'').toLowerCase().includes(term)) return true;
+      return docsOf(b.id).some(d => (d.contenido||'').toLowerCase().includes(term));
+    });
+    title = 'Resultados de búsqueda';
+    sub = `${books.length} libro${books.length===1?'':'s'} para “${esc(term)}”`;
+    color = VIP.color;
+  } else {
+    books = booksOf(state.currentCat);
+    const isVip = state.currentCat === 'VIP';
+    title = isVip ? 'Libros VIP' : state.currentCat;
+    sub = `${books.length} libro${books.length===1?'':'s'} en esta categoría`;
+    color = catColor(state.currentCat);
+  }
+
+  const cardsHtml = books.length ? `<div class="book-grid">` + books.map(b => bookCardHtml(b)).join('') + `</div>`
+    : `<div class="empty"><div class="ico">🔍</div><div class="et">Sin libros acá todavía</div><div>${term?'Probá otra búsqueda.':'Cargá un libro en esta categoría.'}</div></div>`;
+
+  el.innerHTML = `
+    <div class="back-link" onclick="backToCategories()">← Volver a categorías</div>
+    <div class="page-title serif" style="${term?'':'color:'+color}">${esc(title)}${state.currentCat==='VIP'?' <span style="color:'+VIP.color+'">★</span>':''}</div>
+    <div class="page-sub">${sub}</div>
+    <div class="field" style="max-width:520px;margin-bottom:26px;">
+      <input type="text" id="exploreSearch" placeholder="Filtrar por título, autor o contenido…" value="${esc(state._exploreTerm||'')}">
+    </div>
+    ${cardsHtml}`;
+  bindBookCards(el);
+  bindExploreSearch();
+}
+function backToCategories() { state.currentCat = null; state._exploreTerm = ''; state.openBookId = null; renderExplorar(); }
+function bindExploreSearch() {
+  const inp = $('#exploreSearch');
+  if (!inp) return;
+  inp.addEventListener('input', () => { state._exploreTerm = inp.value; renderExplorar(); setTimeout(()=>{ const n=$('#exploreSearch'); if(n){n.focus(); n.setSelectionRange(n.value.length,n.value.length);} },0); });
+}
+
+function bookCardHtml(b) {
+  const ds = docsOf(b.id);
+  const chips = ds.map(d => {
+    const label = d.tipo === 'IMPLEMENTACION' ? 'Implementación' : ('Análisis' + (d.parte ? ' Parte ' + d.parte : ''));
+    return `<span class="chip ${d.tipo==='IMPLEMENTACION'?'impl':'doc'}">${esc(label)}</span>`;
+  }).join('');
+  const isVip = b.categoria === 'VIP';
+  return `<div class="book-card ${isVip?'vip':''}">
+    <div>
+      <div class="bt" data-book="${b.id}">${esc(b.titulo)}${isVip?' <span style="color:'+VIP.color+'">★</span>':''}</div>
+      <div class="ba">${esc(b.autor||'Autor desconocido')}</div>
+    </div>
+    <div class="book-meta-row">
+      <span class="chip cat" style="--c:${catColor(b.categoria)}">${esc(isVip?'VIP':b.categoria)}</span>
+      ${isVip && b.etiquetaVIP ? `<span class="chip tag">${esc(b.etiquetaVIP)}</span>` : ''}
+    </div>
+    <div class="book-meta-row">${chips || '<span class="chip">Sin documentos</span>'}</div>
+    <div class="card-actions">
+      <button class="btn sm primary" data-book="${b.id}">Ver contenido</button>
+      ${ds.find(d=>d.linkDocs) ? `<a class="btn sm ghost" href="${esc(ds.find(d=>d.linkDocs).linkDocs)}" target="_blank" rel="noopener">Google Doc ↗</a>` : ''}
+    </div>
+    <div class="card-move">
+      <label>Mover a categoría</label>
+      <select class="move-cat" data-move="${b.id}">${catOptionsHtml(b.categoria)}</select>
+    </div>
+  </div>`;
+}
+function bindBookCards(el) {
+  el.querySelectorAll('[data-book]').forEach(n => n.addEventListener('click', (e) => {
+    if (e.target.tagName === 'A' || e.target.tagName === 'SELECT' || e.target.tagName === 'OPTION') return;
+    openBook(n.dataset.book);
+  }));
+  el.querySelectorAll('.move-cat').forEach(sel => sel.addEventListener('change', (e) => {
+    e.stopPropagation();
+    changeBookCategory(sel.dataset.move, sel.value);
+  }));
+}
+async function changeBookCategory(bookId, newCat, etiquetaVIP) {
+  const b = cache.books.find(x => x.id === bookId);
+  if (!b || b.categoria === newCat && etiquetaVIP === undefined) return;
+  b.categoria = newCat;
+  if (newCat !== 'VIP') b.etiquetaVIP = '';
+  else if (etiquetaVIP !== undefined) b.etiquetaVIP = etiquetaVIP;
+  await DB.put('books', b);
+  await refreshCache();
+  toast(`“${b.titulo}” movido a ${newCat==='VIP'?'Libros VIP':newCat}`, 'ok');
+  // refrescar la vista actual sin romper la navegación
+  if (state.openBookId === bookId) renderBookDetail(bookId);
+  else renderExplorar();
+}
+
+function openBook(bookId, focusDocId) {
+  state.openBookId = bookId; state._focusDocId = focusDocId || null;
+  showView('explorar');
+}
+function renderBookDetail(bookId) {
+  const el = $('#view-explorar');
+  const b = cache.books.find(x => x.id === bookId);
+  if (!b) { state.openBookId = null; renderExplorar(); return; }
+  const ds = docsOf(bookId);
+  const isVip = b.categoria === 'VIP';
+
+  const tabBtns = ds.map((d,i) => {
+    const label = d.tipo === 'IMPLEMENTACION' ? 'Implementación' : ('Análisis' + (d.parte ? ' · Parte ' + d.parte : ''));
+    return `<button data-tab="${i}" class="${i===0?'active':''}">${esc(label)}</button>`;
+  }).join('');
+  const panes = ds.map((d,i) => `<div class="doc-tab-pane ${i===0?'active':''}" data-pane="${i}" data-docid="${d.id}">
+      ${d.linkDocs ? `<div style="margin-bottom:14px;"><a class="btn sm ghost doc-link" href="${esc(d.linkDocs)}" target="_blank" rel="noopener">Abrir Google Doc original ↗</a></div>` : ''}
+      <div class="doc-content">${esc(d.contenido||'(Sin contenido)')}</div>
+    </div>`).join('');
+
+  el.innerHTML = `
+    <div class="back-link" onclick="closeBook()">← Volver</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+      <div>
+        <div class="page-title serif">${esc(b.titulo)}${isVip?' <span style="color:'+VIP.color+'">★</span>':''}</div>
+        <div class="page-sub" style="margin-bottom:14px;">${esc(b.autor||'Autor desconocido')}</div>
+        <div class="book-meta-row" style="margin-bottom:24px;">
+          <span class="chip cat" style="--c:${catColor(b.categoria)}">${esc(isVip?'VIP':b.categoria)}</span>
+          ${isVip && b.etiquetaVIP ? `<span class="chip tag">${esc(b.etiquetaVIP)}</span>` : ''}
+          <span class="chip">Agregado ${fmtDate(b.creadoEn)}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn sm ghost" onclick="toggleEditPanel('${b.id}')">✎ Editar</button>
+        <button class="btn sm ghost" onclick="deleteBook('${b.id}')" style="color:#ef6464;">Eliminar</button>
+      </div>
+    </div>
+    <div id="editPanelHost"></div>
+    ${ds.length ? `<div class="tabs">${tabBtns}</div>${panes}` : '<div class="empty">Este libro no tiene documentos cargados.</div>'}`;
+
+  el.querySelectorAll('.tabs button').forEach(btn => btn.addEventListener('click', () => {
+    el.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+    el.querySelectorAll('.doc-tab-pane').forEach(x=>x.classList.remove('active'));
+    btn.classList.add('active');
+    el.querySelector(`[data-pane="${btn.dataset.tab}"]`).classList.add('active');
+  }));
+
+  // foco en doc específico (desde fuentes del asistente)
+  if (state._focusDocId) {
+    const pane = el.querySelector(`[data-docid="${state._focusDocId}"]`);
+    if (pane) {
+      const idx = pane.dataset.pane;
+      el.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active', x.dataset.tab===idx));
+      el.querySelectorAll('.doc-tab-pane').forEach(x=>x.classList.toggle('active', x.dataset.pane===idx));
+    }
+    state._focusDocId = null;
+  }
+}
+function toggleEditPanel(bookId) {
+  const host = $('#editPanelHost');
+  if (!host) return;
+  if (host.dataset.open === '1') { host.innerHTML = ''; host.dataset.open = '0'; return; }
+  const b = cache.books.find(x => x.id === bookId);
+  if (!b) return;
+  const isVip = b.categoria === 'VIP';
+  host.dataset.open = '1';
+  host.innerHTML = `
+    <div class="edit-panel">
+      <div class="field">
+        <label>Título del libro</label>
+        <input type="text" id="eTitulo" value="${esc(b.titulo)}">
+      </div>
+      <div class="field">
+        <label>Autor</label>
+        <input type="text" id="eAutor" value="${esc(b.autor||'')}">
+      </div>
+      <div class="field-row">
+        <div class="field" style="margin-bottom:0;">
+          <label>Categoría</label>
+          <select id="eCat">${catOptionsHtml(b.categoria)}</select>
+        </div>
+        <div class="field" id="eVipTagField" style="margin-bottom:0; display:${isVip?'block':'none'};">
+          <label>Etiqueta VIP <span class="opt">(opcional)</span></label>
+          <input type="text" id="eTag" value="${esc(b.etiquetaVIP||'')}" placeholder="Ej: Estrategia">
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:18px;">
+        <button class="btn primary sm" onclick="saveBookEdit('${b.id}')">Guardar cambios</button>
+        <button class="btn ghost sm" onclick="toggleEditPanel('${b.id}')">Cancelar</button>
+      </div>
+    </div>`;
+  $('#eCat').addEventListener('change', () => { $('#eVipTagField').style.display = $('#eCat').value === 'VIP' ? 'block' : 'none'; });
+}
+async function saveBookEdit(bookId) {
+  const b = cache.books.find(x => x.id === bookId);
+  if (!b) return;
+  const titulo = $('#eTitulo').value.trim();
+  if (!titulo) { toast('El título no puede quedar vacío', 'err'); return; }
+  b.titulo = titulo;
+  b.autor = $('#eAutor').value.trim();
+  b.categoria = $('#eCat').value;
+  b.etiquetaVIP = b.categoria === 'VIP' ? $('#eTag').value.trim() : '';
+  await DB.put('books', b);
+  await refreshCache();
+  toast('Libro actualizado', 'ok');
+  renderBookDetail(bookId);
+}
+function closeBook() { state.openBookId = null; renderExplorar(); }
+async function deleteBook(bookId) {
+  if (!confirm('¿Eliminar este libro y todos sus documentos? Esta acción no se puede deshacer.')) return;
+  const ds = docsOf(bookId);
+  await Promise.all(ds.map(d => DB.del('docs', d.id)));
+  await DB.del('books', bookId);
+  await refreshCache();
+  state.openBookId = null;
+  toast('Libro eliminado', 'ok');
+  renderExplorar();
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CARGAR LIBRO
+   ════════════════════════════════════════════════════════════════ */
+let cargarMode = 'texto'; // 'texto' | 'pdf'
+let pdfBase64 = null;
+
+function renderCargar() {
+  const el = $('#view-cargar');
+  const catOptions = CATEGORIES.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('') +
+                     `<option value="VIP">⭐ Libros VIP</option>`;
+  el.innerHTML = `
+    <div class="page-title serif">Cargar un libro</div>
+    <div class="page-sub">Agregá un libro nuevo o sumá un documento a uno existente. Pegá el texto o subí el PDF para extraerlo con Gemini.</div>
+    <form class="form-grid" id="cargarForm" autocomplete="off">
+      <div class="field-row">
+        <div class="field">
+          <label>Categoría</label>
+          <select id="fCat">${catOptions}</select>
+        </div>
+        <div class="field" id="vipTagField" style="display:none;">
+          <label>Etiqueta VIP <span class="opt">(opcional · ej: Estrategia, Sistemas)</span></label>
+          <input type="text" id="fTag" placeholder="Etiqueta libre">
+        </div>
+      </div>
+      <div class="field autocomplete-wrap">
+        <label>Título del libro</label>
+        <input type="text" id="fTitulo" placeholder="Ej: 100M Offers" autocomplete="off">
+        <div id="acList"></div>
+        <div class="help" id="titHelp"></div>
+      </div>
+      <div class="field">
+        <label>Autor</label>
+        <input type="text" id="fAutor" placeholder="Ej: Alex Hormozi">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Tipo de documento</label>
+          <select id="fTipo">
+            <option value="ANALISIS">Análisis</option>
+            <option value="IMPLEMENTACION">Implementación</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Número de parte <span class="opt">(opcional)</span></label>
+          <input type="number" id="fParte" min="1" placeholder="Ej: 1">
+        </div>
+      </div>
+      <div class="field">
+        <label>Link de Google Docs <span class="opt">(opcional)</span></label>
+        <input type="url" id="fLink" placeholder="https://docs.google.com/…">
+      </div>
+      <div class="field">
+        <label>Contenido del documento</label>
+        <div class="seg" style="margin-bottom:12px;">
+          <button type="button" id="modeTexto" class="active">✎ Pegar texto</button>
+          <button type="button" id="modePdf">⇪ Subir PDF</button>
+        </div>
+        <div id="pdfZone" style="display:none; margin-bottom:12px;">
+          <input type="file" id="fPdf" accept="application/pdf" style="padding:9px;">
+          <div class="pdf-status" id="pdfStatus"></div>
+          <div class="filehint">Gemini extraerá el texto y lo cargará abajo para que lo revises antes de guardar.</div>
+        </div>
+        <textarea id="fContenido" placeholder="Pegá acá el contenido completo del análisis o la implementación…"></textarea>
+      </div>
+      <div style="display:flex;gap:12px;">
+        <button type="submit" class="btn primary">Guardar documento</button>
+        <button type="button" class="btn ghost" onclick="renderCargar()">Limpiar</button>
+      </div>
+    </form>`;
+
+  pdfBase64 = null; cargarMode = 'texto';
+  const fCat = $('#fCat'), vipTag = $('#vipTagField');
+  fCat.addEventListener('change', () => { vipTag.style.display = fCat.value === 'VIP' ? 'block' : 'none'; });
+
+  // modo texto / pdf
+  $('#modeTexto').addEventListener('click', () => { cargarMode='texto'; $('#modeTexto').classList.add('active'); $('#modePdf').classList.remove('active'); $('#pdfZone').style.display='none'; });
+  $('#modePdf').addEventListener('click', () => { cargarMode='pdf'; $('#modePdf').classList.add('active'); $('#modeTexto').classList.remove('active'); $('#pdfZone').style.display='block'; });
+  $('#fPdf').addEventListener('change', handlePdfUpload);
+
+  // autocompletado titulo
+  setupTituloAutocomplete();
+
+  $('#cargarForm').addEventListener('submit', handleCargarSubmit);
+}
+
+function setupTituloAutocomplete() {
+  const inp = $('#fTitulo'); const list = $('#acList'); const help = $('#titHelp');
+  inp.addEventListener('input', () => {
+    const v = inp.value.toLowerCase().trim();
+    help.textContent = '';
+    if (!v) { list.innerHTML = ''; return; }
+    const matches = cache.books.filter(b => b.titulo.toLowerCase().includes(v)).slice(0,6);
+    const exact = cache.books.find(b => b.titulo.toLowerCase() === v);
+    if (exact) help.innerHTML = `<span style="color:var(--gold)">Este libro ya existe</span> — el documento se va a agregar a “${esc(exact.titulo)}”.`;
+    if (!matches.length) { list.innerHTML = ''; return; }
+    list.innerHTML = `<div class="ac-list">` + matches.map(b =>
+      `<div class="ac-item" data-title="${esc(b.titulo)}" data-id="${b.id}"><span>${esc(b.titulo)}</span><small>${esc(b.autor||'')} · ${esc(b.categoria==='VIP'?'VIP':b.categoria)}</small></div>`
+    ).join('') + `</div>`;
+    list.querySelectorAll('.ac-item').forEach(it => it.addEventListener('click', () => {
+      const b = cache.books.find(x => x.id === it.dataset.id);
+      inp.value = b.titulo;
+      $('#fAutor').value = b.autor || '';
+      $('#fCat').value = b.categoria;
+      $('#fCat').dispatchEvent(new Event('change'));
+      if (b.categoria === 'VIP') $('#fTag').value = b.etiquetaVIP || '';
+      list.innerHTML = '';
+      help.innerHTML = `<span style="color:var(--gold)">Libro existente seleccionado</span> — el documento se agregará a “${esc(b.titulo)}”.`;
+    }));
+  });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.autocomplete-wrap')) list.innerHTML=''; });
+}
+
+async function handlePdfUpload(e) {
+  const file = e.target.files[0];
+  const status = $('#pdfStatus');
+  if (!file) return;
+  if (file.type !== 'application/pdf') { status.innerHTML = '<span style="color:#ef6464">Tiene que ser un PDF.</span>'; return; }
+  if (!Gemini.key()) { status.innerHTML = '<span style="color:#ef6464">Configurá tu API key en Ajustes ⚙ para extraer PDFs.</span>'; return; }
+
+  status.innerHTML = '<span class="spinner"></span> Leyendo el archivo…';
+  try {
+    const base64 = await fileToBase64(file);
+    status.innerHTML = '<span class="spinner"></span> Extrayendo texto con Gemini… (puede tardar)';
+    const parts = [
+      { text: 'Extraé TODO el texto de este documento PDF de forma literal y completa, respetando el orden, los títulos y la estructura. Devolvé únicamente el texto extraído, sin comentarios, sin resúmenes y sin agregar nada de tu parte.' },
+      { inlineData: { mimeType: 'application/pdf', data: base64 } }
+    ];
+    const text = await Gemini.generate(parts);
+    $('#fContenido').value = text;
+    status.innerHTML = `<span style="color:#6ee7b7">✓ Texto extraído (${text.length.toLocaleString('es-AR')} caracteres). Revisalo abajo antes de guardar.</span>`;
+    toast('Texto extraído del PDF', 'ok');
+  } catch (err) {
+    status.innerHTML = `<span style="color:#ef6464">⚠ ${esc(err.message)}</span>`;
+    toast(err.message, 'err', 5000);
+  }
+}
+function fileToBase64(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result.split(',')[1]);
+    r.onerror = () => rej(new Error('No se pudo leer el archivo.'));
+    r.readAsDataURL(file);
+  });
+}
+
+async function handleCargarSubmit(e) {
+  e.preventDefault();
+  const titulo = $('#fTitulo').value.trim();
+  const autor = $('#fAutor').value.trim();
+  const cat = $('#fCat').value;
+  const tag = $('#fTag').value.trim();
+  const tipo = $('#fTipo').value;
+  const parteRaw = $('#fParte').value.trim();
+  const parte = parteRaw ? parseInt(parteRaw, 10) : null;
+  const link = $('#fLink').value.trim();
+  const contenido = $('#fContenido').value.trim();
+
+  if (!titulo) { toast('Poné un título', 'err'); $('#fTitulo').focus(); return; }
+  if (!contenido) { toast('Falta el contenido del documento', 'err'); $('#fContenido').focus(); return; }
+
+  // ¿libro existente? (match por título case-insensitive)
+  let book = cache.books.find(b => b.titulo.toLowerCase() === titulo.toLowerCase());
+  if (!book) {
+    book = { id: uid(), titulo, autor, categoria: cat, etiquetaVIP: cat==='VIP' ? tag : '', creadoEn: Date.now() };
+    await DB.put('books', book);
+  } else {
+    // actualizar autor/etiqueta si vinieron y faltaban
+    let changed = false;
+    if (autor && !book.autor) { book.autor = autor; changed = true; }
+    if (cat === 'VIP' && tag && !book.etiquetaVIP) { book.etiquetaVIP = tag; changed = true; }
+    if (changed) await DB.put('books', book);
+  }
+
+  const doc = { id: uid(), bookId: book.id, tipo, parte, contenido, linkDocs: link, creadoEn: Date.now() };
+  await DB.put('docs', doc);
+  await refreshCache();
+
+  toast(`Documento guardado en “${book.titulo}”`, 'ok');
+  renderCargar();
+}
+
+/* ════════════════════════════════════════════════════════════════
+   ASISTENTE DE CONSULTA
+   ════════════════════════════════════════════════════════════════ */
+function renderPreguntar() {
+  const el = $('#view-preguntar');
+  const sugs = [
+    '¿Qué dice Hormozi sobre cómo nombrar una oferta?',
+    'Necesito un concepto de comoditización para explicarle a un alumno',
+    '¿Cómo construir un hábito según el material?'
+  ];
+  el.innerHTML = `
+    <div class="page-title serif">Asistente de Consulta</div>
+    <div class="page-sub">Preguntá en lenguaje natural. Codex identifica los libros relevantes y te responde citando exactamente de dónde sale cada idea. Después podés seguir repreguntando para profundizar.</div>
+    <div class="ask-box">
+      <div class="ask-input-wrap">
+        <textarea id="askInput" rows="1" placeholder="Escribí tu pregunta…"></textarea>
+        <button class="btn primary" id="askBtn" style="height:56px;">Preguntar</button>
+      </div>
+      <div class="ask-suggestions">
+        ${sugs.map(s=>`<span class="chip" data-sug="${esc(s)}">${esc(s)}</span>`).join('')}
+      </div>
+    </div>
+    <div class="answer-box" id="answerBox"></div>`;
+
+  const inp = $('#askInput');
+  inp.addEventListener('input', () => { inp.style.height='auto'; inp.style.height = Math.min(inp.scrollHeight,200)+'px'; });
+  inp.addEventListener('keydown', (e) => { if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); runAsk(); } });
+  $('#askBtn').addEventListener('click', runAsk);
+  el.querySelectorAll('[data-sug]').forEach(c => c.addEventListener('click', () => { inp.value = c.dataset.sug; inp.dispatchEvent(new Event('input')); inp.focus(); }));
+  // si hay una conversación en curso, la restauramos al volver a la pestaña
+  if (state.thread) renderThread();
+}
+
+// Empieza una conversación NUEVA: identifica libros y hace la primera pregunta.
+async function runAsk() {
+  const inp = $('#askInput');
+  const pregunta = inp.value.trim();
+  const box = $('#answerBox');
+  if (!pregunta) { inp.focus(); return; }
+  if (!Gemini.key()) { box.innerHTML = errCard('Configurá tu API key de Gemini en Ajustes ⚙ para usar el Asistente.'); return; }
+  if (!cache.books.length) { box.innerHTML = errCard('Tu biblioteca está vacía. Cargá al menos un libro antes de preguntar.'); return; }
+
+  setAsking(true);
+  try {
+    // ── PASO 1: identificar libros ──
+    box.innerHTML = statusCard('Paso 1 de 2 · Identificando los libros más relevantes…');
+    const idsRelevantes = await identificarLibros(pregunta);
+    if (!idsRelevantes.length) {
+      box.innerHTML = errCard('No encontré libros en tu biblioteca que parezcan contener la respuesta a esa pregunta. Probá reformularla o cargá más material.');
+      return;
+    }
+    const libros = idsRelevantes.map(id => cache.books.find(b => b.id === id)).filter(Boolean);
+
+    // arranca el hilo y manda la primera pregunta (Paso 2)
+    state.thread = { libros, contenido: buildContenido(libros, pregunta), items: [] };
+    inp.value = ''; inp.style.height = 'auto';
+    await sendToThread(pregunta);
+  } catch (err) {
+    box.innerHTML = errCard(err.message);
+    toast(err.message, 'err', 5000);
+  } finally {
+    setAsking(false);
+  }
+}
+
+// Pregunta de seguimiento dentro del mismo hilo (mismos libros + contexto previo).
+async function askFollow() {
+  const inp = $('#followInput');
+  if (!inp) return;
+  const pregunta = inp.value.trim();
+  if (!pregunta) { inp.focus(); return; }
+  setAsking(true);
+  try {
+    inp.value = '';
+    await sendToThread(pregunta);
+  } catch (err) {
+    toast(err.message, 'err', 5000);
+    renderThread();
+  } finally {
+    setAsking(false);
+  }
+}
+
+// Manda una pregunta usando todo el hilo como contexto multi-turno.
+async function sendToThread(pregunta) {
+  const t = state.thread;
+  renderThread(pregunta); // muestra el hilo + la pregunta nueva con spinner
+  const contents = [];
+  t.items.forEach((it, idx) => {
+    contents.push({ role: 'user',  parts: [{ text: idx === 0 ? groundingPrompt(t.contenido, it.q) : it.q }] });
+    contents.push({ role: 'model', parts: [{ text: it.a }] });
+  });
+  const nuevoTexto = t.items.length === 0 ? groundingPrompt(t.contenido, pregunta) : pregunta;
+  contents.push({ role: 'user', parts: [{ text: nuevoTexto }] });
+
+  const respuesta = await Gemini.generateContents(contents);
+  t.items.push({ q: pregunta, a: respuesta });
+  renderThread();
+}
+
+function setAsking(on) {
+  const a = $('#askBtn'); if (a) a.disabled = on;
+  const f = $('#followBtn'); if (f) f.disabled = on;
+}
+
+// Normaliza texto: minúsculas, sin acentos, para comparar.
+function normTxt(s='') { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+const STOP_WORDS = new Set(['para','como','cuál','cual','sobre','que','qué','una','uno','unos','unas','los','las','del','con','por','según','dice','decir','necesito','quiero','quería','hacer','tengo','este','esta','estos','estas','muy','más','mas','pero','sus','cada','desde','entre','cuando','donde','dónde','hay','han','fue','ser','estoy','algo','algun','alguna','alguno','explicar','explicarle','alumno','empiezo','empezar','según','cómo','porque','porqué','tema','libro','libros','material','manera','forma','ejemplo','ejemplos','pasos','paso','dame','decime','contame','según']);
+
+// Puntúa cada libro por la FRECUENCIA con que los términos de la pregunta aparecen en su contenido.
+// Usar frecuencia (no presencia binaria) evita empates cuando palabras comunes aparecen en muchos
+// libros: un libro de ventas que menciona "mensaje" 60 veces supera a uno de productividad que lo
+// menciona 1 vez, aunque ambos "contengan" el término.
+function scoreLibrosPorContenido(pregunta) {
+  const terms = [...new Set(
+    normTxt(pregunta).replace(/[^a-z0-9ñ\s]/gi, ' ').split(/\s+/).filter(w => w.length >= 4 && !STOP_WORDS.has(w))
+  )];
+  if (!terms.length) return [];
+  return cache.books.map(b => {
+    const hay = normTxt(b.titulo + ' ' + (b.autor||'') + ' ' + (b.etiquetaVIP||'') + ' ' + docsOf(b.id).map(d => d.contenido).join(' '));
+    let totalFreq = 0, uniqueMatched = 0;
+    terms.forEach(t => {
+      const cnt = hay.split(t).length - 1; // número de ocurrencias de t en hay
+      if (cnt > 0) { totalFreq += cnt; uniqueMatched++; }
+    });
+    return { id: b.id, score: totalFreq, coverage: uniqueMatched / terms.length };
+  }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+}
+
+// Híbrido: combina la búsqueda en el contenido real con la elección por el modelo.
+async function identificarLibros(pregunta) {
+  // A) Frecuencia en CONTENIDO — ordena libros por cuántas veces aparecen los términos.
+  //    Esto separa libros sobre el tema (menciones altas) de libros que solo lo tocan de pasada.
+  const porContenido = scoreLibrosPorContenido(pregunta);
+  const fuertes = porContenido.filter(x => x.coverage >= 0.5).map(x => x.id);
+
+  // B) Lista para el LLM: dos tramos.
+  //    - conScore (top 12 por frecuencia): incluyen vista previa de contenido.
+  //    - sinScore (resto): solo título + meta. Esto es clave para libros en otro idioma:
+  //      el keyword scan español no matchea contenido inglés, pero el LLM sí puede
+  //      identificar "Influence" o "Dotcom Secrets" como relevante a una pregunta en español.
+  const conScore = porContenido.slice(0, 12);
+  const conScoreIds = new Set(conScore.map(x => x.id));
+  const sinScore = cache.books.filter(b => !conScoreIds.has(b.id));
+
+  // Lista unificada: primero los con score (numerados 1..N), después los sin score
+  const listaUnificada = [
+    ...conScore.map(x => ({ id: x.id, conPreview: true })),
+    ...sinScore.map(b => ({ id: b.id, conPreview: false }))
+  ];
+
+  let metaIds = [];
+  try {
+    const lista = listaUnificada.map((entry, i) => {
+      const b = cache.books.find(bk => bk.id === entry.id);
+      if (!b) return null;
+      const meta = [b.autor && `autor: ${b.autor}`, `categoría: ${b.categoria==='VIP'?('VIP'+(b.etiquetaVIP?' / '+b.etiquetaVIP:'')):b.categoria}`].filter(Boolean).join(', ');
+      if (!entry.conPreview) {
+        return `${i+1}. "${b.titulo}" (${meta})`;
+      }
+      const preview = docsOf(b.id).map(d => d.contenido).join(' ').replace(/\s+/g, ' ').trim().slice(0, 1200);
+      return `${i+1}. "${b.titulo}" (${meta})\n   Vista previa del contenido: ${preview}`;
+    }).filter(Boolean).join('\n\n');
+    const prompt = `Tengo una biblioteca de libros y capacitaciones analizados. Dada la siguiente pregunta del usuario, identificá cuáles son los MÁS probables de contener la respuesta.
+
+PREGUNTA: ${pregunta}
+
+LIBROS DISPONIBLES:
+${lista}
+
+Instrucciones:
+- Los primeros ${conScore.length} libros tienen vista previa de contenido: usala para evaluar relevancia temática aunque el título no lo sugiera.
+- Los libros restantes solo tienen título y categoría: evaluá por nombre, autor y categoría. Algunos pueden estar en inglés — si el tema de la pregunta coincide con el contenido probable del libro (aunque la pregunta sea en otro idioma), incluyelo.
+- Un mismo trabajo puede estar dividido en partes con títulos parecidos (ej: "… (parte 1)", "… (parte 2)"): si es relevante, incluí todas sus partes.
+
+Devolvé un JSON con esta forma exacta: {"libros": [numeros]} donde "numeros" son los números (de la lista de arriba) de máximo 5 libros, ordenados del más relevante al menos relevante. Si ninguno parece relevante, devolvé {"libros": []}. No agregues texto fuera del JSON.`;
+    const raw = await Gemini.generate(prompt, { json: true });
+    let nums = [];
+    try { nums = JSON.parse(raw).libros || []; }
+    catch (e) { const m = raw.match(/\d+/g); nums = m ? m.map(Number) : []; }
+    nums.forEach(n => { const entry = listaUnificada[n-1]; if (entry) metaIds.push(entry.id); });
+  } catch (e) {
+    if (!porContenido.length) throw e;
+  }
+
+  // C) Merge: primero fuertes (coverage ≥50%), después la elección del LLM, después el resto
+  //    del ranking por frecuencia. Tope alto para cubrir trabajos multi-parte.
+  const result = [];
+  const add = id => { if (id && !result.includes(id)) result.push(id); };
+  fuertes.forEach(add);
+  metaIds.forEach(add);
+  porContenido.forEach(x => add(x.id));
+  return result.slice(0, MAX_FUENTES);
+}
+
+// Límite de chars por sección antes de aplicar chunking.
+// Docs bajo este umbral se mandan enteros; los que superan se trocean por relevancia.
+const MAX_CHARS_PER_DOC = 30000;
+
+// Dado un texto largo, extrae los párrafos más relevantes para la pregunta hasta maxChars.
+// Divide en párrafos, puntúa cada uno por frecuencia de términos de la pregunta, selecciona
+// los de mayor score y los reordena según posición original para mantener coherencia.
+function extractRelevantChunks(contenido, pregunta, maxChars) {
+  if (contenido.length <= maxChars) return contenido;
+
+  const terms = [...new Set(
+    normTxt(pregunta).replace(/[^a-z0-9ñ\s]/gi, ' ').split(/\s+/)
+      .filter(w => w.length >= 4 && !STOP_WORDS.has(w))
+  )];
+
+  // Dividir en párrafos y romper los muy largos en trozos de ~900 chars
+  const chunks = [];
+  contenido.split(/\n{2,}/).forEach(p => {
+    p = p.trim();
+    if (!p) return;
+    if (p.length <= 1200) { chunks.push(p); return; }
+    for (let i = 0; i < p.length; i += 900) {
+      const piece = p.slice(i, i + 900).trim();
+      if (piece) chunks.push(piece);
+    }
+  });
+
+  // Si no hay términos útiles, tomar el principio del documento
+  if (!terms.length) {
+    let acc = '', total = 0;
+    for (const c of chunks) {
+      if (total + c.length > maxChars) break;
+      acc += (acc ? '\n\n' : '') + c; total += c.length + 2;
+    }
+    return acc;
+  }
+
+  // Puntuar cada chunk por frecuencia de términos
+  const scored = chunks.map((chunk, idx) => {
+    const norm = normTxt(chunk);
+    let freq = 0;
+    terms.forEach(t => { freq += norm.split(t).length - 1; });
+    return { chunk, freq, idx };
+  });
+
+  // Seleccionar los de mayor score hasta llenar maxChars
+  scored.sort((a, b) => b.freq - a.freq || a.idx - b.idx);
+  let total = 0;
+  const picked = new Set();
+  for (const s of scored) {
+    if (s.freq === 0 && total > 0) break; // ya no hay chunks relevantes
+    if (total + s.chunk.length + 4 <= maxChars) {
+      picked.add(s.idx);
+      total += s.chunk.length + 4;
+    }
+  }
+
+  // Reconstruir en orden original; agregar "[…]" donde hay saltos
+  const result = [];
+  let lastIdx = -1;
+  chunks.forEach((chunk, idx) => {
+    if (!picked.has(idx)) return;
+    if (lastIdx >= 0 && idx > lastIdx + 1) result.push('[…]');
+    result.push(chunk);
+    lastIdx = idx;
+  });
+  return result.join('\n\n');
+}
+
+// Arma el bloque de contenido para la respuesta del Asistente.
+// Si se provee una pregunta y el documento supera MAX_CHARS_PER_DOC, aplica chunking
+// inteligente: solo manda las secciones más relevantes para esa pregunta.
+function buildContenido(libros, pregunta = '') {
+  let contenido = '';
+  libros.forEach(b => {
+    contenido += `\n══════════════════════════════\nLIBRO: ${b.titulo}${b.autor?' — '+b.autor:''} (${b.categoria==='VIP'?'VIP':b.categoria})\n══════════════════════════════\n`;
+    docsOf(b.id).forEach(d => {
+      const seccion = d.tipo === 'IMPLEMENTACION' ? 'IMPLEMENTACIÓN' : ('ANÁLISIS' + (d.parte ? ' — Parte ' + d.parte : ''));
+      const largo = d.contenido.length;
+      const necesitaChunk = pregunta && largo > MAX_CHARS_PER_DOC;
+      const texto = necesitaChunk
+        ? extractRelevantChunks(d.contenido, pregunta, MAX_CHARS_PER_DOC)
+        : d.contenido;
+      const nota = necesitaChunk ? ` [extracto relevante — doc completo: ${(largo/1000).toFixed(0)}k chars]` : '';
+      contenido += `\n--- ${seccion}${nota} ---\n${texto}\n`;
+    });
+  });
+  return contenido;
+}
+
+// Prompt del primer turno: instrucciones + contenido + primera pregunta.
+// En los turnos siguientes el modelo ya tiene esto en el contexto de la conversación.
+function groundingPrompt(contenido, pregunta) {
+  return `Sos un asistente experto que responde preguntas usando EXCLUSIVAMENTE el contenido de los libros que te paso a continuación. No agregues información de tu conocimiento general que no esté en el material. Si la respuesta no está en el contenido provisto, decilo claramente en lugar de inventar. Vas a tener una conversación: pueden venir preguntas de seguimiento para profundizar, y tenés que seguir respondiendo solo con este material.
+
+Para cada respuesta:
+- Respondé la pregunta de forma directa y clara primero.
+- Indicá de qué libro y de qué parte (análisis o implementación) sacaste cada idea.
+- Si hay una aplicación práctica relacionada en el material, incluila.
+- Si encontrás contenido relevante en más de un libro, mostrá ambas perspectivas.
+
+CONTENIDO DISPONIBLE:
+${contenido}
+
+PREGUNTA: ${pregunta}`;
+}
+
+// Renderiza el hilo de conversación. Si pasás pendingQ, muestra esa pregunta con spinner.
+function renderThread(pendingQ) {
+  const box = $('#answerBox');
+  const t = state.thread;
+  if (!t) { box.innerHTML = ''; return; }
+  const sourceChips = t.libros.map(b => `<span class="chip vip source-chip" data-book="${b.id}">${b.categoria==='VIP'?'★ ':''}${esc(b.titulo)}</span>`).join('');
+
+  let html = '<div class="answer-card thread-card">';
+  t.items.forEach(it => {
+    html += `<div class="thread-q">${esc(it.q)}</div>`;
+    html += `<div class="answer-text thread-a">${mdToHtml(it.a)}</div>`;
+  });
+  if (pendingQ) {
+    html += `<div class="thread-q">${esc(pendingQ)}</div>`;
+    html += `<div class="answer-status"><span class="spinner"></span> ${t.items.length===0 ? 'Leyendo los libros y redactando la respuesta…' : 'Profundizando sobre lo anterior…'}</div>`;
+  }
+  html += `<div class="sources-row"><div class="lbl">Fuentes consultadas</div><div class="source-chips">${sourceChips}</div></div>`;
+  html += '</div>';
+
+  if (!pendingQ) {
+    html += `
+      <div class="followup-box">
+        <div class="ask-input-wrap">
+          <textarea id="followInput" rows="1" placeholder="Seguí profundizando sobre esto… (ej: profundizá en la implementación)"></textarea>
+          <button class="btn primary" id="followBtn" style="height:52px;">Repreguntar</button>
+        </div>
+      </div>
+      <div class="answer-foot">
+        <button class="btn ghost sm" id="saveThreadBtn">★ Guardar conversación</button>
+        <button class="btn ghost sm" id="newThreadBtn">＋ Nueva consulta</button>
+      </div>`;
+  }
+  box.innerHTML = html;
+
+  box.querySelectorAll('.source-chip').forEach(c => c.addEventListener('click', () => openBook(c.dataset.book)));
+  const fi = $('#followInput');
+  if (fi) {
+    fi.addEventListener('input', () => { fi.style.height='auto'; fi.style.height = Math.min(fi.scrollHeight,160)+'px'; });
+    fi.addEventListener('keydown', (e) => { if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); askFollow(); } });
+    $('#followBtn').addEventListener('click', askFollow);
+  }
+  const sb = $('#saveThreadBtn'); if (sb) sb.addEventListener('click', saveThread);
+  const nb = $('#newThreadBtn'); if (nb) nb.addEventListener('click', () => {
+    state.thread = null; $('#answerBox').innerHTML = '';
+    const ai = $('#askInput'); if (ai) { ai.value = ''; ai.focus(); }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+// Guarda toda la conversación como una entrada del historial.
+async function saveThread() {
+  const t = state.thread;
+  if (!t || !t.items.length) return;
+  const pregunta = t.items[0].q;
+  const respuesta = t.items.map((it, i) =>
+    (t.items.length > 1 ? `**${i+1}. ${it.q}**\n\n` : '') + it.a
+  ).join('\n\n---\n\n');
+  const q = { id: uid(), pregunta, respuesta, fuentes: t.libros.map(b=>b.id), creadoEn: Date.now() };
+  await DB.put('queries', q);
+  await refreshCache();
+  const sb = $('#saveThreadBtn');
+  if (sb) { sb.disabled = true; sb.textContent = '✓ Guardada en el historial'; }
+  toast('Conversación guardada en el historial', 'ok');
+}
+
+function statusCard(msg, libros) {
+  return `<div class="answer-card"><div class="answer-status"><span class="spinner"></span> ${esc(msg)}</div>${
+    libros && libros.length ? `<div class="source-chips" style="margin-top:6px;">${libros.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>` : ''
+  }</div>`;
+}
+function errCard(msg) {
+  return `<div class="answer-card" style="border-color:rgba(239,68,68,0.35)"><div class="answer-text"><strong style="color:#ef8484">⚠ ${esc(msg)}</strong></div></div>`;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   HISTORIAL
+   ════════════════════════════════════════════════════════════════ */
+function renderHistorial(searchTerm) {
+  const el = $('#view-historial');
+  const term = (searchTerm || state._histTerm || '').toLowerCase().trim();
+  let items = [...cache.queries].sort((a,b)=>b.creadoEn-a.creadoEn);
+  if (term) items = items.filter(q => q.pregunta.toLowerCase().includes(term) || (q.respuesta||'').toLowerCase().includes(term));
+
+  const list = items.length ? items.map(q => {
+    const libros = (q.fuentes||[]).map(id => cache.books.find(b=>b.id===id)).filter(Boolean);
+    const chips = libros.map(b=>`<span class="chip vip source-chip" data-book="${b.id}">${esc(b.titulo)}</span>`).join('');
+    return `<div class="history-item" data-id="${q.id}">
+      <div class="history-q" data-toggle="${q.id}">
+        <span>${esc(q.pregunta)}</span>
+        <span class="date">${fmtDateTime(q.creadoEn)}</span>
+      </div>
+      <div class="toggle-hint">Click para ver la respuesta · ${libros.length} fuente${libros.length===1?'':'s'}</div>
+      <div class="history-a">
+        <div class="answer-text">${mdToHtml(q.respuesta||'')}</div>
+        ${chips ? `<div class="sources-row"><div class="lbl">Fuentes</div><div class="source-chips">${chips}</div></div>` : ''}
+        <div style="margin-top:14px;"><button class="btn ghost sm" data-del="${q.id}" style="color:#ef6464;">Eliminar</button></div>
+      </div>
+    </div>`;
+  }).join('') : `<div class="empty"><div class="ico">↻</div><div class="et">${term?'Sin resultados':'Todavía no guardaste consultas'}</div><div>${term?'Probá otra búsqueda.':'Guardá tus mejores consultas desde el Asistente para no volver a preguntarlas.'}</div></div>`;
+
+  el.innerHTML = `
+    <div class="page-title serif">Historial de consultas</div>
+    <div class="page-sub">Tus preguntas guardadas, con su respuesta. Para no volver a preguntar lo que ya resolviste.</div>
+    <div class="field" style="max-width:520px;margin-bottom:24px;">
+      <input type="text" id="histSearch" placeholder="Buscar en el historial…" value="${esc(state._histTerm||'')}">
+    </div>
+    ${list}`;
+
+  const hs = $('#histSearch');
+  hs.addEventListener('input', () => { state._histTerm = hs.value; renderHistorial(); setTimeout(()=>{const n=$('#histSearch'); if(n){n.focus(); n.setSelectionRange(n.value.length,n.value.length);}},0); });
+  el.querySelectorAll('[data-toggle]').forEach(h => h.addEventListener('click', () => h.closest('.history-item').classList.toggle('open')));
+  el.querySelectorAll('.source-chip').forEach(c => c.addEventListener('click', (e) => { e.stopPropagation(); openBook(c.dataset.book); }));
+  el.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    if (!confirm('¿Eliminar esta consulta del historial?')) return;
+    await DB.del('queries', b.dataset.del); await refreshCache(); renderHistorial(); toast('Consulta eliminada','ok');
+  }));
+}
+
+/* ════════════════════════════════════════════════════════════════
+   AJUSTES
+   ════════════════════════════════════════════════════════════════ */
+function renderAjustes() {
+  const el = $('#view-ajustes');
+  const key = Gemini.key();
+  const model = Gemini.model();
+  // si el modelo guardado no está en la lista conocida, lo agregamos arriba para no perderlo
+  const models = MODEL_OPTIONS.some(m => m[0] === model) ? MODEL_OPTIONS : [[model, model + ' (actual)'], ...MODEL_OPTIONS];
+  el.innerHTML = `
+    <div class="page-title serif">Ajustes</div>
+    <div class="page-sub">Configuración de la API de Gemini y datos de la biblioteca. · Versión <b style="color:var(--gold)">${APP_VERSION}</b></div>
+    <div class="form-grid">
+      <div class="field">
+        <label>API Key de Gemini</label>
+        <input type="password" id="setKey" placeholder="AIza…" value="${esc(key)}">
+        <div class="help">Se guarda solo en este navegador (localStorage · clave <code>codex_gemini_key</code>). Conseguila en aistudio.google.com/apikey</div>
+      </div>
+      <div class="field" style="max-width:360px;">
+        <label>Modelo de Gemini</label>
+        <select id="setModel">${models.map(m=>`<option value="${m[0]}" ${m[0]===model?'selected':''}>${esc(m[1])}</option>`).join('')}</select>
+        <div class="help">Se usa para identificar libros, generar respuestas y extraer PDFs.</div>
+      </div>
+      <div style="display:flex;gap:12px;">
+        <button class="btn primary" id="saveSettings">Guardar ajustes</button>
+        <button class="btn ghost" id="testKey">Probar conexión</button>
+      </div>
+    </div>
+
+    <div class="section-label" style="margin-top:40px;">Datos de la biblioteca</div>
+    <div class="card" style="max-width:760px;">
+      <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:16px;">
+        <div><b style="font-family:Fraunces;font-size:22px;">${cache.books.length}</b> <span style="color:var(--text-dim)">libros</span></div>
+        <div><b style="font-family:Fraunces;font-size:22px;">${cache.docs.length}</b> <span style="color:var(--text-dim)">documentos</span></div>
+        <div><b style="font-family:Fraunces;font-size:22px;">${cache.queries.length}</b> <span style="color:var(--text-dim)">consultas guardadas</span></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn ghost sm" id="exportData">⇩ Exportar biblioteca (JSON)</button>
+        <label class="btn ghost sm" style="cursor:pointer;">⇪ Importar JSON<input type="file" id="importData" accept="application/json" style="display:none;"></label>
+      </div>
+      <div class="help" style="margin-top:10px;">El backup incluye libros, documentos e historial. Útil para mover la biblioteca a otra computadora.</div>
+    </div>`;
+
+  $('#saveSettings').addEventListener('click', () => {
+    localStorage.setItem(LS_KEY, $('#setKey').value.trim());
+    localStorage.setItem(LS_MODEL, $('#setModel').value);
+    toast('Ajustes guardados', 'ok');
+  });
+  $('#testKey').addEventListener('click', async () => {
+    localStorage.setItem(LS_KEY, $('#setKey').value.trim());
+    localStorage.setItem(LS_MODEL, $('#setModel').value);
+    const btn = $('#testKey'); btn.disabled = true; btn.textContent = 'Probando…';
+    try { await Gemini.generate('Respondé únicamente con la palabra: OK'); toast('Conexión con Gemini OK ✓','ok'); }
+    catch (e) { toast(e.message, 'err', 5000); }
+    finally { btn.disabled = false; btn.textContent = 'Probar conexión'; }
+  });
+  $('#exportData').addEventListener('click', exportData);
+  $('#importData').addEventListener('change', importData);
+}
+
+function exportData() {
+  const data = { version: 1, exportedAt: Date.now(), books: cache.books, docs: cache.docs, queries: cache.queries };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'codex-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('Backup exportado', 'ok');
+}
+async function importData(e) {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const txt = await file.text();
+    const data = JSON.parse(txt);
+    if (!data.books || !data.docs) throw new Error('Archivo inválido.');
+    if (!confirm(`Importar ${data.books.length} libros y ${data.docs.length} documentos? Se sumarán a tu biblioteca actual.`)) return;
+    for (const b of data.books) await DB.put('books', b);
+    for (const d of data.docs) await DB.put('docs', d);
+    for (const q of (data.queries||[])) await DB.put('queries', q);
+    await refreshCache();
+    toast('Biblioteca importada', 'ok');
+    renderAjustes();
+  } catch (err) { toast('No se pudo importar: ' + err.message, 'err', 5000); }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   BÚSQUEDA GLOBAL
+   ════════════════════════════════════════════════════════════════ */
+$('#globalSearch').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    const v = e.target.value.trim();
+    if (!v) return;
+    state.currentCat = null; state.openBookId = null; state._exploreTerm = v;
+    showView('explorar');
+  }
+});
+
+/* ════════════════════════════════════════════════════════════════
+   MODAL API KEY (primer uso)
+   ════════════════════════════════════════════════════════════════ */
+function maybeShowKeyModal() {
+  if (!Gemini.key()) $('#keyModal').classList.add('show');
+}
+$('#modalSaveKey').addEventListener('click', () => {
+  const v = $('#modalKeyInput').value.trim();
+  if (v) { localStorage.setItem(LS_KEY, v); if (!localStorage.getItem(LS_MODEL)) localStorage.setItem(LS_MODEL, DEFAULT_MODEL); toast('API key guardada','ok'); }
+  $('#keyModal').classList.remove('show');
+});
+$('#modalSkip').addEventListener('click', () => $('#keyModal').classList.remove('show'));
+
+/* ════════════════════════════════════════════════════════════════
+   INIT
+   ════════════════════════════════════════════════════════════════ */
+(async function init() {
+  // migración única jun-2026: pasar del viejo default 2.5-pro a la familia Gemini 3
+  if (!localStorage.getItem('codex_model_v3')) {
+    const cur = localStorage.getItem(LS_MODEL);
+    if (!cur || cur === 'gemini-2.5-pro') localStorage.setItem(LS_MODEL, DEFAULT_MODEL);
+    localStorage.setItem('codex_model_v3', '1');
+  }
+  if (!localStorage.getItem(LS_MODEL)) localStorage.setItem(LS_MODEL, DEFAULT_MODEL);
+  try {
+    await DB.open();
+    await refreshCache();
+  } catch (e) {
+    toast('No se pudo abrir la base de datos local: ' + e.message, 'err', 6000);
+  }
+  const bv = $('#brandVersion'); if (bv) bv.textContent = '· ' + APP_VERSION;
+  renderDashboard();
+  maybeShowKeyModal();
+})();
+</script>
+</body>
+</html>
